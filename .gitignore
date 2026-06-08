@@ -1,41 +1,42 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# dependências
+node_modules/
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+# build do Next.js
+.next/
+out/
+build/
 
-# testing
-/coverage
+# variáveis de ambiente (SEGURANÇA)
+.env*.local
+.env.development
+.env.test
+.env.production
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
+# logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# SO
+.DS_Store
+Thumbs.db
 
-# vercel
-.vercel
+# Cache
+.eslintcache
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Docker (se você salvar dados localmente)
+db_data/
+
+# Ignorar apenas os uploads e caches, mantendo o código
+wp-content/cache/
+wp-content/debug.log
+
+# Ignorar plugins padrão e temas do WP
+wp-content/plugins/*
+!wp-content/plugins/meu-plugin-customizado/
+wp-content/themes/*
+!wp-content/themes/meu-tema-customizado/
+
+# Ignorar a pasta de uploads
+wp-content/uploads/
