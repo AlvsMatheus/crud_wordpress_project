@@ -1,221 +1,192 @@
 "use client";
 
+import { ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+
+import WorkspaceFooter from "@/components/home/WorkspaceFooter";
+import WorkspaceHeader from "@/components/home/WorkspaceHeader";
+import { Button } from "@/components/ui/button";
 import { UserService } from "@/services/UserService";
-import { User } from "@/types/User";
+import type { User } from "@/types/User";
+
+const avatarColors = [
+  "bg-workspace-primary-subtle text-workspace-primary",
+  "bg-sky-100 text-sky-800",
+  "bg-emerald-100 text-emerald-800",
+];
+
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-workspace-primary";
 
 export default function DashboardPage() {
   const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
+    let active = true;
+
     async function loadUsers() {
       try {
         const data = await UserService.getUsers();
-        setUsers(data);
-      } catch (error) {
-        console.error("Erro ao carregar usuários:", error);
-      } finally {
-        setLoading(false);
+        if (active) {
+          setUsers(data);
+          setStatus("ready");
+        }
+      } catch {
+        if (active) setStatus("error");
       }
     }
 
-    loadUsers();
+    void loadUsers();
+    return () => { active = false; };
   }, []);
 
   async function handleDelete(id: number) {
-    const confirmDelete = confirm(
-      "Tem certeza que deseja excluir este usuário?",
-    );
-
-    if (!confirmDelete) return;
+    if (!confirm("Tem certeza que deseja excluir este cadastro?")) return;
 
     try {
       await UserService.deleteUser(id);
-
-      setUsers((prevUsers) => prevUsers.filter((user) => user.id !== id));
-
-      alert("Usuário excluído com sucesso!");
-    } catch (error) {
-      console.error("Erro ao excluir usuário:", error);
-
-      alert("Erro ao excluir usuário.");
+      setUsers((current) => current.filter((user) => user.id !== id));
+      alert("Cadastro excluído com sucesso!");
+    } catch {
+      alert("Não foi possível excluir o cadastro.");
     }
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-violet-50 via-white to-purple-100">
-        <div className="bg-white px-6 py-4 rounded-2xl shadow-sm border border-violet-100">
-          <p className="text-violet-700 font-medium animate-pulse">
-            Carregando usuários...
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const count = users.length;
+  const recordLabel = count === 1 ? "registro" : "registros";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-100 p-8">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between mb-10">
-          <div>
-            <h1 className="text-4xl font-bold text-gray-900">Usuários</h1>
+    <div className="flex min-h-dvh flex-col bg-workspace-background text-workspace-foreground">
+      <WorkspaceHeader />
 
-            <p className="text-gray-500 mt-1">
-              Gerencie os usuários cadastrados
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 pt-8 pb-10 sm:px-8 sm:pt-9">
+        <nav aria-label="Navegação estrutural" className="flex items-center gap-1.5 text-xs text-workspace-muted">
+          <Link href="/" className={`rounded-sm hover:text-workspace-primary ${focusRing}`}>
+            Início
+          </Link>
+          <ChevronRight aria-hidden="true" className="size-3" />
+          <span aria-current="page">Cadastros</span>
+        </nav>
+
+        <div className="mt-3 flex flex-wrap items-start justify-between gap-x-5 gap-y-4">
+          <div>
+            <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">Cadastros</h1>
+            <p className="mt-1.5 text-sm text-workspace-muted">
+              Visualize e gerencie os registros do sistema.
             </p>
           </div>
 
-          <Link
-            href="/"
-            className="
-              bg-white
-              border
-              border-violet-200
-              text-violet-700
-              px-5
-              py-2.5
-              rounded-xl
-              shadow-sm
-              hover:bg-violet-50
-              hover:border-violet-300
-              transition
-              font-medium
-            "
+          <Button
+            asChild
+            className="h-10 gap-1.5 bg-workspace-primary px-4 text-white hover:bg-workspace-primary/90 focus-visible:ring-workspace-primary/70 motion-reduce:transition-none"
           >
-            ← Voltar
-          </Link>
+            <Link href="/cadastro">
+              <Plus aria-hidden="true" className="size-4" />
+              Novo cadastro
+            </Link>
+          </Button>
         </div>
 
-        <div className="mb-6">
-          <div className="inline-flex items-center gap-2 bg-violet-100 text-violet-700 px-4 py-2 rounded-xl text-sm font-medium">
-            <span className="w-2 h-2 rounded-full bg-violet-500"></span>
-            {users.length} usuário
-            {users.length !== 1 ? "s" : ""} cadastrado
-            {users.length !== 1 ? "s" : ""}
+        <section aria-labelledby="registrations-title" className="mt-8 rounded-xl border border-workspace-border bg-workspace-surface">
+          <div className="px-4 py-5 sm:px-7">
+            <h2 id="registrations-title" className="font-semibold">Todos os cadastros</h2>
+            <p role="status" className="mt-1 text-xs text-workspace-muted">
+              {status === "loading" && "Carregando registros…"}
+              {status === "ready" && `${count} ${recordLabel} ${count === 1 ? "encontrado" : "encontrados"}`}
+            </p>
           </div>
-        </div>
 
-        {users.length === 0 ? (
-          <div className="bg-white border border-violet-100 rounded-2xl p-10 text-center shadow-sm">
-            <p className="text-gray-500">Nenhum usuário encontrado.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {users.map((user) => (
+          {status === "error" && (
+            <p role="alert" className="border-t border-workspace-border px-4 py-8 text-sm text-workspace-destructive sm:px-7">
+              Não foi possível carregar os cadastros.
+            </p>
+          )}
+
+          {status === "ready" && (
+            <>
               <div
-                key={user.cpf}
-                className="
-                  group
-                  bg-white/80
-                  backdrop-blur-sm
-                  border
-                  border-violet-100
-                  rounded-2xl
-                  p-6
-                  shadow-sm
-                  hover:shadow-2xl
-                  hover:-translate-y-1
-                  transition-all
-                  duration-300
-                "
+                role="region"
+                aria-label="Tabela de cadastros"
+                tabIndex={0}
+                className={`relative overflow-x-auto ${focusRing}`}
               >
-                <div className="flex items-center gap-4 mb-5">
-                  <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-violet-200">
-                    <img
-                      src={
-                        user.imagem ||
-                        `https://ui-avatars.com/api/?name=${user.nome}`
-                      }
-                      alt={user.nome}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-
-                  <div>
-                    <h2 className="font-semibold text-lg text-gray-900">
-                      {user.nome}
-                    </h2>
-
-                    <p className="text-sm text-violet-600">Usuário ativo</p>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="bg-violet-50 rounded-xl p-3">
-                    <p className="text-xs uppercase tracking-wide text-violet-500 mb-1">
-                      Email
-                    </p>
-
-                    <p className="text-sm text-gray-700 break-all">
-                      {user.email}
-                    </p>
-                  </div>
-
-                  <div className="bg-gray-50 rounded-xl p-3">
-                    <p className="text-xs uppercase tracking-wide text-gray-400 mb-1">
-                      CPF
-                    </p>
-
-                    <p className="text-sm text-gray-700">{user.cpf}</p>
-                  </div>
-
-                  <div className="bg-gray-50 rounded-xl p-3">
-                    <p className="text-xs uppercase tracking-wide text-gray-400 mb-1">
-                      Data de nascimento
-                    </p>
-
-                    <p className="text-sm text-gray-700">
-                      {user.data_de_nascimento}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex gap-3">
-                  <Link
-                    href={`/editar/${user.id}`}
-                    className="
-                      text-center
-                      flex-1
-                      bg-violet-600
-                      hover:bg-violet-700
-                      text-white
-                      py-2.5
-                      rounded-xl
-                      text-sm
-                      font-medium
-                      transition
-                    "
-                  >
-                    Editar
-                  </Link>
-
-                  <button
-                    onClick={() => handleDelete(user.id)}
-                    className="
-                      flex-1
-                      border
-                      border-red-200
-                      text-red-500
-                      hover:bg-red-50
-                      hover:cursor-pointer
-                      py-2.5
-                      rounded-xl
-                      text-sm
-                      font-medium
-                      transition
-                      "
-                  >
-                    Excluir
-                  </button>
-                </div>
+                <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                  <thead className="border-y border-workspace-border bg-workspace-background/40 text-xs text-workspace-muted">
+                    <tr>
+                      <th scope="col" className="w-1/4 px-4 py-3 font-medium sm:px-7">Nome</th>
+                      <th scope="col" className="w-1/4 px-4 py-3 font-medium">E-mail</th>
+                      <th scope="col" className="w-[12%] px-4 py-3 font-medium">CPF</th>
+                      <th scope="col" className="w-[22%] px-4 py-3 font-medium">Nascimento</th>
+                      <th scope="col" className="px-4 py-3 font-medium sm:pr-7">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-workspace-border">
+                    {users.map((user, index) => (
+                      <tr key={user.id}>
+                        <th scope="row" className="px-4 py-4 font-medium sm:px-7">
+                          <div className="flex items-center gap-3">
+                            <span
+                              aria-hidden="true"
+                              className={`grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold ${avatarColors[index % avatarColors.length]}`}
+                            >
+                              {user.nome.split(/\s+/).slice(0, 2).map((name) => name[0]).join("").toUpperCase()}
+                            </span>
+                            <span className="wrap-anywhere">{user.nome}</span>
+                          </div>
+                        </th>
+                        <td className="px-4 py-4 wrap-anywhere text-workspace-muted">{user.email}</td>
+                        <td className="px-4 py-4 whitespace-nowrap text-workspace-muted">
+                          <span aria-hidden="true">***.***.***-**</span>
+                          <span className="sr-only">CPF oculto</span>
+                        </td>
+                        <td className="px-4 py-4 whitespace-nowrap text-workspace-muted">
+                          <time dateTime={user.data_de_nascimento}>
+                            {user.data_de_nascimento.split("-").reverse().join("/")}
+                          </time>
+                        </td>
+                        <td className="px-4 py-4 sm:pr-7">
+                          <div className="flex items-center gap-4 text-xs font-semibold">
+                            <Link
+                              href={`/editar/${user.id}`}
+                              aria-label={`Editar cadastro de ${user.nome}`}
+                              className={`rounded-sm text-workspace-primary hover:underline ${focusRing}`}
+                            >
+                              Editar
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => void handleDelete(user.id)}
+                              aria-label={`Excluir cadastro de ${user.nome}`}
+                              className={`cursor-pointer rounded-sm text-workspace-destructive hover:underline ${focusRing}`}
+                            >
+                              Excluir
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {count === 0 && (
+                      <tr>
+                        <td colSpan={5} className="px-4 py-8 text-workspace-muted sm:px-7">
+                          Nenhum cadastro encontrado.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+              <p className="border-t border-workspace-border px-4 py-3 text-xs text-workspace-muted sm:px-7">
+                Exibindo {count} de {count} {recordLabel}
+              </p>
+            </>
+          )}
+        </section>
+
+        <p className="mt-4 text-xs text-workspace-muted">Ambiente de gerenciamento privado</p>
+      </main>
+
+      <WorkspaceFooter />
     </div>
   );
 }

@@ -5,15 +5,29 @@ node_modules/
 .next/
 out/
 build/
+dist/
+coverage/
+*.tsbuildinfo
 
 # variáveis de ambiente (SEGURANÇA)
-.env*.local
-.env.development
-.env.test
-.env.production
+.env*
+!/.env.example
+*.sql
+*.sql.*
+*.dump
+*.dump.*
+*.bak
+*.bak.*
+*.backup
+*.backup.*
+/db/*.local.sql
+!/db/init.sql
+!/db/secure-registrations.sql
+.npmrc
 
 # logs
 *.log
+*.log.*
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

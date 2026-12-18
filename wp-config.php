@@ -47,7 +47,7 @@ define( 'DB_NAME', getenv_docker('WORDPRESS_DB_NAME', 'wordpress') );
 define( 'DB_USER', getenv_docker('WORDPRESS_DB_USER', 'example username') );
 
 /** Database password */
-define( 'DB_PASSWORD', getenv_docker('WORDPRESS_DB_PASSWORD', 'example password') );
+define( 'DB_PASSWORD', getenv_docker('WORDPRESS_DB_PASSWORD', '') );
 
 /**
  * Docker image fallback values above are sourced from the official WordPress installation wizard:
@@ -75,14 +75,14 @@ define( 'DB_COLLATE', getenv_docker('WORDPRESS_DB_COLLATE', '') );
  *
  * @since 2.6.0
  */
-define( 'AUTH_KEY',         getenv_docker('WORDPRESS_AUTH_KEY',         '76e39a843c77f397e71d83556cb406746e0b8930') );
-define( 'SECURE_AUTH_KEY',  getenv_docker('WORDPRESS_SECURE_AUTH_KEY',  'cf89c5bccbfb58c668419495605d3bc8b474516c') );
-define( 'LOGGED_IN_KEY',    getenv_docker('WORDPRESS_LOGGED_IN_KEY',    '7dad7a5155c4e0150dd6c5acbbf626ff32e03e21') );
-define( 'NONCE_KEY',        getenv_docker('WORDPRESS_NONCE_KEY',        '858eb96262685e8d48c042f97d18e21c79060700') );
-define( 'AUTH_SALT',        getenv_docker('WORDPRESS_AUTH_SALT',        'ebd608b32ad268bc064db12f2a63d68e559344f7') );
-define( 'SECURE_AUTH_SALT', getenv_docker('WORDPRESS_SECURE_AUTH_SALT', '26940499b311bd87514b4273c9103244c674fb4b') );
-define( 'LOGGED_IN_SALT',   getenv_docker('WORDPRESS_LOGGED_IN_SALT',   '4b25f13ad8530707c4c806f0939a13a637c67911') );
-define( 'NONCE_SALT',       getenv_docker('WORDPRESS_NONCE_SALT',       '9cc78b2ca65fda1856fd11a99f9d44ddc04f518c') );
+$salt_secret = getenv_docker('WORDPRESS_SALT_SECRET', '');
+if (strlen($salt_secret) >= 32) {
+    foreach (array('AUTH_KEY', 'SECURE_AUTH_KEY', 'LOGGED_IN_KEY', 'NONCE_KEY',
+        'AUTH_SALT', 'SECURE_AUTH_SALT', 'LOGGED_IN_SALT', 'NONCE_SALT') as $salt_name) {
+        define($salt_name, hash_hmac('sha256', $salt_name, $salt_secret));
+    }
+}
+unset($salt_secret, $salt_name);
 // (See also https://wordpress.stackexchange.com/a/152905/199287)
 
 /**#@-*/
