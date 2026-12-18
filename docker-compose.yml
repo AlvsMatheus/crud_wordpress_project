@@ -6,10 +6,10 @@ services:
       - db_data:/var/lib/mysql
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
     environment:
-      MYSQL_ROOT_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: wordpress
       MYSQL_USER: wordpress
-      MYSQL_PASSWORD: wordpress
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
 
   wordpress:
     depends_on:
@@ -17,11 +17,13 @@ services:
     image: wordpress:latest
     restart: always
     ports:
-      - "8000:80"
+      - "127.0.0.1:8000:80"
     environment:
       WORDPRESS_DB_HOST: db
       WORDPRESS_DB_USER: wordpress
-      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      WORDPRESS_SALT_SECRET: ${WORDPRESS_SALT_SECRET:?Set WORDPRESS_SALT_SECRET}
+      WP_INTEGRATION_USERNAME: ${WP_USERNAME:?Set WP_USERNAME}
       WORDPRESS_DB_NAME: wordpress
     volumes:
       - ./wp-content:/var/www/html/wp-content
@@ -31,16 +33,21 @@ services:
     build:
       context: .
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - ./:/app
       - /app/node_modules
     working_dir: /app
-    command: npm run dev
+    command: npm run dev -- --webpack
     environment:
       NODE_ENV: development
       WATCHPACK_POLLING: "true"
-      NEXT_PUBLIC_API_URL: http://localhost:8000/wp-json/wp/v2
+      WP_API_URL: http://wordpress/
+      WP_USERNAME: ${WP_USERNAME:?Set WP_USERNAME}
+      WP_APP_PASSWORD: ${WP_APP_PASSWORD:?Set WP_APP_PASSWORD}
+      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN}
+      MANAGEMENT_PASSWORD: ${MANAGEMENT_PASSWORD:?Set MANAGEMENT_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET}
     depends_on:
       - wordpress
 

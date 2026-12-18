@@ -1,106 +1,53 @@
-"use client";
+﻿import { LayoutDashboard, ShieldCheck, UserPlus } from "lucide-react";
 
-import Link from "next/link";
 import ActionCard from "@/components/home/ActionCard";
-import { motion } from "framer-motion";
-import { UserPlus, LayoutDashboard, User } from "lucide-react";
+import WorkspaceFooter from "@/components/home/WorkspaceFooter";
+import WorkspaceHeader from "@/components/home/WorkspaceHeader";
 
-// ─── Componente principal ────────────────────────────────────────────────────
 export default function Home() {
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#f0f4f8]">
-      {/* Fundo com gradiente sutil */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 50% at 20% 50%, #ede9fe40, transparent), radial-gradient(ellipse 60% 50% at 80% 50%, #d1fae540, transparent)",
-        }}
-      />
+    <div className="flex min-h-dvh flex-col bg-workspace-background text-workspace-foreground">
+      <WorkspaceHeader />
 
-      {/* ── Header ── */}
-      <header className="relative z-10 flex items-center justify-between px-8 py-5">
-        <motion.span
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-          className="font-mono text-sm font-semibold tracking-widest text-gray-500 uppercase"
-        >
-          Teste Crud
-        </motion.span>
-
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-          className="flex items-center gap-2 rounded-full border border-violet-300 bg-white/60 px-4 py-2 backdrop-blur-sm"
-        >
-          <span className="font-mono text-sm text-gray-600 tracking-wide">
-            Dev: <strong className="text-gray-800">Matheus Alves</strong>
-          </span>
-          <div className="flex h-7 w-7 items-center justify-center rounded-full border border-violet-300 bg-violet-100">
-            <User size={14} className="text-violet-600" />
+      <main className="flex flex-1 items-center justify-center px-5 py-12 sm:px-8 sm:py-16">
+        <div className="w-full max-w-[1000px]">
+          <div className="text-center">
+            <p className="text-xs font-semibold tracking-wider text-workspace-primary">
+              WORKSPACE / VISÃO GERAL
+            </p>
+            <h1 className="mt-3 text-[clamp(1.75rem,4vw,2.5rem)] leading-tight font-bold tracking-tight text-balance">
+              Gerenciamento de cadastros.
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-pretty text-workspace-muted sm:text-base">
+              Crie, organize e gerencie seus registros em um único lugar.
+            </p>
           </div>
-        </motion.div>
-      </header>
 
-      {/* ── Conteúdo central ── */}
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center md:justify-evenly gap-12 px-6 py-12">
-        {/* Título */}
-        <div className="flex flex-col items-center gap-3 text-center">
-          <motion.h1
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-mono text-2xl font-bold tracking-widest text-gray-800 uppercase sm:text-3xl md:text-4xl"
-          >
-            BEM-VINDO AO SEU SISTEMA DE GERENCIAMENTO
-          </motion.h1>
-        </div>
-
-        {/* Cards */}
-        <div className="flex flex-col items-center gap-8 sm:flex-row sm:gap-12">
-          {/* Cards */}
-          <div className="flex flex-col justify-center items-center gap-10">
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="font-mono text-sm tracking-wide text-gray-500"
-            >
-              Escolha uma ação para continuar:
-            </motion.p>
-            <div className="flex gap-10 md:gap-20">
-              <Link href="/dashboard">
-                <ActionCard
-                  label="ACESSAR"
-                  sublabel="DASHBOARD"
-                  icon={<LayoutDashboard size={32} />}
-                  accentColor="#c084fc"
-                  glowColor="#a855f7"
-                  gradientFrom="#4c1d95"
-                  gradientTo="#7c3aed"
-                  delay={0.55}
-                  onClick={() => console.log("Dashboard")}
-                />
-              </Link>
-              <Link href="/cadastro">
-                <ActionCard
-                  label="CADASTRAR"
-                  sublabel="NOVO USUÁRIO"
-                  icon={<UserPlus size={32} />}
-                  accentColor="#34d399"
-                  glowColor="#10b981"
-                  gradientFrom="#064e3b"
-                  gradientTo="#059669"
-                  delay={0.4}
-                  onClick={() => console.log("Cadastrar")}
-                />
-              </Link>
-            </div>
+          <div className="mx-auto mt-9 grid gap-4 sm:grid-cols-2 sm:gap-6 md:mt-12 md:w-[76%] lg:w-[88%] xl:w-full">
+            <ActionCard
+              title="Cadastros"
+              description="Visualize e gerencie os registros existentes."
+              action="Acessar dashboard"
+              href="/dashboard"
+              icon={LayoutDashboard}
+            />
+            <ActionCard
+              title="Novo cadastro"
+              description="Adicione um novo registro ao sistema."
+              action="Criar cadastro"
+              href="/cadastro"
+              icon={UserPlus}
+            />
           </div>
+
+          <p className="mt-8 flex items-center justify-center gap-1.5 text-center text-xs text-workspace-muted sm:mt-10">
+            <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0 text-workspace-foreground" />
+            Ambiente de gerenciamento privado
+          </p>
         </div>
       </main>
+
+      <WorkspaceFooter />
     </div>
   );
 }

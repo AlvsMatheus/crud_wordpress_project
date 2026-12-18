@@ -11,6 +11,7 @@ export default function EditUserPage() {
 
   const [user, setUser] = useState<User | null>(null);
 
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     async function loadUser() {
       const data = await UserService.getUserById(
@@ -20,8 +21,10 @@ export default function EditUserPage() {
       setUser(data);
     }
 
-    loadUser();
+    loadUser().catch(() => setFailed(true));
   }, [params.id]);
+
+  if (failed) return <p role="alert">Não foi possível carregar o usuário.</p>;
 
   if (!user) {
     return (

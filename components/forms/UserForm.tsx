@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import NewRegistrationForm from "@/components/forms/NewRegistrationForm";
 import type { UserForm } from "@/types/User";
 import { UserFormSchema, User } from "@/types/User";
 import { useState } from "react";
@@ -32,8 +33,6 @@ export function UserForm({ defaultValues }: { defaultValues?: User }) {
     defaultValues: {
       nome: defaultValues?.nome || "",
       email: defaultValues?.email || "",
-      senha: defaultValues?.senha || "",
-      confirmar_senha: "",
       cpf: defaultValues?.cpf || "",
       data_de_nascimento: defaultValues?.data_de_nascimento || "",
       imagem: defaultValues?.imagem || "",
@@ -43,28 +42,35 @@ export function UserForm({ defaultValues }: { defaultValues?: User }) {
   async function onSubmit(values: UserForm) {
     setIsSubmitting(true);
 
-    const { confirmar_senha, ...dadosParaEnvio } = values;
-
     try {
       if (defaultValues?.id) {
-        await UserService.updateUser(defaultValues.id, dadosParaEnvio);
+        await UserService.updateUser(defaultValues.id, values);
 
         alert("Usuário atualizado com sucesso!");
       } else {
-        await UserService.createUser(dadosParaEnvio);
+        await UserService.createUser(values);
 
         alert("Usuário cadastrado com sucesso!");
       }
 
       router.push("/dashboard");
-    } catch (error: any) {
-      console.log(error.response?.status);
-      console.log(error.response?.data);
-
+    } catch {
       alert("Erro ao salvar usuário.");
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (!defaultValues?.id) {
+    return (
+      <Form {...form}>
+        <NewRegistrationForm
+          control={form.control}
+          onSubmit={form.handleSubmit(onSubmit)}
+          isSubmitting={isSubmitting}
+        />
+      </Form>
+    );
   }
 
   return (
@@ -206,50 +212,6 @@ export function UserForm({ defaultValues }: { defaultValues?: User }) {
                     <FormControl>
                       <Input
                         type="date"
-                        className="h-10 text-sm border-violet-100 focus-visible:ring-violet-500"
-                        {...field}
-                      />
-                    </FormControl>
-
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="senha"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-[11px] uppercase tracking-wide text-gray-500">
-                      Senha
-                    </FormLabel>
-
-                    <FormControl>
-                      <Input
-                        type="password"
-                        className="h-10 text-sm border-violet-100 focus-visible:ring-violet-500"
-                        {...field}
-                      />
-                    </FormControl>
-
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="confirmar_senha"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-[11px] uppercase tracking-wide text-gray-500">
-                      Confirmar senha
-                    </FormLabel>
-
-                    <FormControl>
-                      <Input
-                        type="password"
                         className="h-10 text-sm border-violet-100 focus-visible:ring-violet-500"
                         {...field}
                       />
